@@ -5,7 +5,7 @@ package propagation
 
 import (
 	"context"
-	"net/http"
+	"net/textproto"
 )
 
 // TextMapCarrier is the storage medium used by a TextMapPropagator.
@@ -69,7 +69,7 @@ func (c MapCarrier) Keys() []string {
 }
 
 // HeaderCarrier adapts http.Header to satisfy the TextMapCarrier and ValuesGetter interfaces.
-type HeaderCarrier http.Header
+type HeaderCarrier textproto.MIMEHeader
 
 // Compile time check that HeaderCarrier implements ValuesGetter.
 var _ TextMapCarrier = HeaderCarrier{}
@@ -79,17 +79,17 @@ var _ ValuesGetter = HeaderCarrier{}
 
 // Get returns the first value associated with the passed key.
 func (hc HeaderCarrier) Get(key string) string {
-	return http.Header(hc).Get(key)
+	return textproto.MIMEHeader(hc).Get(key)
 }
 
 // Values returns all values associated with the passed key.
 func (hc HeaderCarrier) Values(key string) []string {
-	return http.Header(hc).Values(key)
+	return textproto.MIMEHeader(hc).Values(key)
 }
 
 // Set stores the key-value pair.
 func (hc HeaderCarrier) Set(key, value string) {
-	http.Header(hc).Set(key, value)
+	textproto.MIMEHeader(hc).Set(key, value)
 }
 
 // Keys lists the keys stored in this carrier.
